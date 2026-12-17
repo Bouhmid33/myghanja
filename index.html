@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#100b12">
+
+<title>A very important question 👀</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: radial-gradient(
+    ellipse at center,
+    #381629,
+    #100b12 75%
+  );
+  color: #fff;
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+main {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.screen {
+  width: 100%;
+  max-width: 700px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.emoji {
+  font-size: 70px;
+  margin-bottom: 20px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.label {
+  color: #d78da8;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: clamp(38px, 8vw, 75px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+  margin: 0 0 25px;
+}
+
+.highlight {
+  color: #ff91b5;
+}
+
+.subtitle {
+  color: #bda5b3;
+  font-size: 15px;
+  margin-bottom: 35px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  min-height: 65px;
+}
+
+button {
+  border-radius: 50px;
+  padding: 17px 32px;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#yesBtn {
+  border: none;
+  color: #260b17;
+  background: linear-gradient(
+    135deg,
+    #ffc1d6,
+    #ff79a7
+  );
+  box-shadow: 0 8px 40px #ff79a744;
+  transition: transform .2s;
+}
+
+#yesBtn:hover {
+  transform: scale(1.06);
+}
+
+#noBtn {
+  background: #291c29;
+  color: white;
+  border: 1px solid #ffffff35;
+}
+
+#noBtn.escaping {
+  position: fixed;
+  z-index: 100;
+  margin: 0;
+}
+
+#tease {
+  color: #b88da4;
+  font-size: 13px;
+  margin-top: 30px;
+  min-height: 40px;
+}
+
+#declineBtn {
+  background: transparent;
+  border: none;
+  color: #c4a8b7;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 10px 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.result {
+  animation: reveal .7s ease both;
+}
+
+.result h1 {
+  color: #ff91b5;
+}
+
+.confetti {
+  position: fixed;
+  top: -50px;
+  pointer-events: none;
+  z-index: 200;
+  animation: fall linear forwards;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(120vh) rotate(720deg);
+  }
+}
+
+@media (max-width: 480px) {
+  button {
+    padding: 16px 27px;
+  }
+
+  .buttons {
+    gap: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+  <!-- QUESTION SCREEN -->
+
+  <section id="question" class="screen">
+
+    <div class="emoji">👀</div>
+
+    <div class="label">
+      A very important question
+    </div>
+
+    <h1>
+      Would you sit on
+      <span class="highlight">my face?</span>
+    </h1>
+
+    <p class="subtitle">
+      Asking for myself, actually.
+    </p>
+
+    <div class="buttons">
+
+      <button id="yesBtn" type="button">
+        Yes 😏
+      </button>
+
+      <span id="noSlot">
+        <button id="noBtn" type="button">
+          No 🙃
+        </button>
+      </span>
+
+    </div>
+
+    <p id="tease">
+      A completely serious survey.
+    </p>
+
+    <button id="declineBtn" type="button">
+      No, seriously
+    </button>
+
+  </section>
+
+  <!-- YES SCREEN -->
+
+  <section id="success"
+           class="screen result hidden">
+
+    <div class="emoji">😏</div>
+
+    <h1>See you tomorrow, lady.</h1>
+
+  </section>
+
+  <!-- DECLINE SCREEN -->
+
+  <section id="declined"
+           class="screen result hidden">
+
+    <div class="emoji">😂</div>
+
+    <h1>Fair enough, lady.</h1>
+
+  </section>
+
+</main>
+
+<script>
+
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const noSlot = document.getElementById("noSlot");
+const declineBtn = document.getElementById("declineBtn");
+
+const question = document.getElementById("question");
+const success = document.getElementById("success");
+const declined = document.getElementById("declined");
+const tease = document.getElementById("tease");
+
+let attempts = 0;
+let finished = false;
+let lastEscape = -Infinity;
+let blockYesUntil = 0;
+
+const messages = [
+  "Nice try 😂",
+  "Too slow.",
+  "Catch me if you can.",
+  "This is basically cardio now.",
+  "Still trying? 😭",
+  "That button has places to be.",
+  "Error 404: button not found.",
+  "Olympic-level finger gymnastics.",
+  "You are surprisingly persistent.",
+  "Plot twist: the button is faster than you."
+];
+
+function overlaps(x, y, w, h, rect, padding = 20) {
+  return (
+    x < rect.right + padding &&
+    x + w > rect.left - padding &&
+    y < rect.bottom + padding &&
+    y + h > rect.top - padding
+  );
+}
+
+function moveNo(event) {
+
+  if (finished) return;
+
+  const now = performance.now();
+
+  if (now - lastEscape < 180) return;
+
+  lastEscape = now;
+  blockYesUntil = now + 650;
+
+  const oldRect = noBtn.getBoundingClientRect();
+
+  // Preserve the original button position.
+  noSlot.style.width = oldRect.width + "px";
+  noSlot.style.height = oldRect.height + "px";
+
+  // Move the button outside its parent container.
+  if (!noBtn.classList.contains("escaping")) {
+    document.body.appendChild(noBtn);
+    noBtn.classList.add("escaping");
+  }
+
+  const margin = 15;
+  const width = noBtn.offsetWidth;
+  const height = noBtn.offsetHeight;
+
+  const maxX = Math.max(
+    margin,
+    window.innerWidth - width - margin
+  );
+
+  const maxY = Math.max(
+    margin,
+    window.innerHeight - height - margin
+  );
+
+  const yesRect = yesBtn.getBoundingClientRect();
+  const declineRect = declineBtn.getBoundingClientRect();
+
+  let best = null;
+  let bestScore = -Infinity;
+
+  for (let i = 0; i < 100; i++) {
+
+    const x = margin +
+      Math.random() * (maxX - margin);
+
+    const y = margin +
+      Math.random() * (maxY - margin);
+
+    // Never cover YES or the stationary decline option.
+    if (overlaps(x, y, width, height, yesRect, 25)) {
+      continue;
+    }
+
+    if (overlaps(x, y, width, height, declineRect, 15)) {
+      continue;
+    }
+
+    const distance = Math.hypot(
+      x - oldRect.left,
+      y - oldRect.top
+    );
+
+    const pointerDistance = Math.hypot(
+      x + width / 2 - (event.clientX || 0),
+      y + height / 2 - (event.clientY || 0)
+    );
+
+    const score =
+      distance + pointerDistance + Math.random() * 80;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = { x, y };
+    }
+  }
+
+  if (!best) {
+    noSlot.appendChild(noBtn);
+    noBtn.classList.remove("escaping");
+    return;
+  }
+
+  noBtn.style.left = best.x + "px";
+  noBtn.style.top = best.y + "px";
+
+  tease.textContent =
+    messages[attempts % messages.length];
+
+  attempts++;
+}
+
+// Desktop hover.
+noBtn.addEventListener("pointerenter", event => {
+
+  if (
+    event.pointerType === "mouse" ||
+    event.pointerType === "pen"
+  ) {
+    moveNo(event);
+  }
+
+});
+
+// Mobile tap.
+noBtn.addEventListener("pointerdown", event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  moveNo(event);
+
+});
+
+// Prevent accidental mobile click-through.
+noBtn.addEventListener("touchstart", event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+}, { passive: false });
+
+noBtn.addEventListener("touchend", event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+}, { passive: false });
+
+noBtn.addEventListener("click", event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  moveNo(event);
+
+});
+
+// YES button.
+yesBtn.addEventListener("click", () => {
+
+  if (finished) return;
+
+  if (performance.now() < blockYesUntil) return;
+
+  finished = true;
+
+  question.classList.add("hidden");
+  noBtn.classList.add("hidden");
+  success.classList.remove("hidden");
+
+  celebrate();
+
+});
+
+// Stationary decline option.
+declineBtn.addEventListener("click", () => {
+
+  if (finished) return;
+
+  finished = true;
+
+  question.classList.add("hidden");
+  noBtn.classList.add("hidden");
+  declined.classList.remove("hidden");
+
+});
+
+// Reset button position after resizing or rotating.
+window.addEventListener("resize", () => {
+
+  if (finished) return;
+
+  noSlot.appendChild(noBtn);
+  noBtn.classList.remove("escaping");
+
+  noBtn.style.left = "";
+  noBtn.style.top = "";
+
+  noSlot.style.width = "";
+  noSlot.style.height = "";
+
+});
+
+// Confetti explosion.
+function celebrate() {
+
+  const symbols = [
+    "🎉", "💕", "✨", "💗", "❤️"
+  ];
+
+  for (let i = 0; i < 90; i++) {
+
+    setTimeout(() => {
+
+      const piece = document.createElement("span");
+
+      piece.className = "confetti";
+
+      piece.textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+      piece.style.left =
+        Math.random() * 100 + "vw";
+
+      piece.style.fontSize =
+        12 + Math.random() * 25 + "px";
+
+      piece.style.animationDuration =
+        2 + Math.random() * 3 + "s";
+
+      document.body.appendChild(piece);
+
+      piece.addEventListener(
+        "animationend",
+        () => piece.remove(),
+        { once: true }
+      );
+
+    }, i * 25);
+
+  }
+}
+
+</script>
+
+</body>
+</html>
