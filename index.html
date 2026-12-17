@@ -23,7 +23,7 @@ body {
     #381629,
     #100b12 75%
   );
-  color: #fff;
+  color: white;
   font-family: system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
@@ -46,7 +46,7 @@ main {
 }
 
 .emoji {
-  font-size: 70px;
+  font-size: 75px;
   margin-bottom: 20px;
   animation: bounce 2s ease-in-out infinite;
 }
@@ -130,17 +130,6 @@ button {
   font-size: 13px;
   margin-top: 30px;
   min-height: 40px;
-}
-
-#declineBtn {
-  background: transparent;
-  border: none;
-  color: #c4a8b7;
-  font-size: 12px;
-  font-weight: 400;
-  padding: 10px 15px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .result {
@@ -248,8 +237,6 @@ button {
       A completely serious survey.
     </p>
 
-  
-
   </section>
 
   <!-- YES SCREEN -->
@@ -263,7 +250,7 @@ button {
 
   </section>
 
-  <!-- DECLINE SCREEN -->
+  <!-- NO SCREEN -->
 
   <section id="declined"
            class="screen result hidden">
@@ -281,7 +268,6 @@ button {
 const noBtn = document.getElementById("noBtn");
 const yesBtn = document.getElementById("yesBtn");
 const noSlot = document.getElementById("noSlot");
-const declineBtn = document.getElementById("declineBtn");
 
 const question = document.getElementById("question");
 const success = document.getElementById("success");
@@ -293,17 +279,14 @@ let finished = false;
 let lastEscape = -Infinity;
 let blockYesUntil = 0;
 
+const MAX_ESCAPES = 5;
+
 const messages = [
   "Nice try 😂",
   "Too slow.",
   "Catch me if you can.",
   "This is basically cardio now.",
-  "Still trying? 😭",
-  "That button has places to be.",
-  "Error 404: button not found.",
-  "Olympic-level finger gymnastics.",
-  "You are surprisingly persistent.",
-  "Plot twist: the button is faster than you."
+  "Okay, okay. You win 😂"
 ];
 
 function overlaps(x, y, w, h, rect, padding = 20) {
@@ -317,7 +300,7 @@ function overlaps(x, y, w, h, rect, padding = 20) {
 
 function moveNo(event) {
 
-  if (finished) return;
+  if (finished || attempts >= MAX_ESCAPES) return;
 
   const now = performance.now();
 
@@ -328,11 +311,9 @@ function moveNo(event) {
 
   const oldRect = noBtn.getBoundingClientRect();
 
-  // Preserve the original button position.
   noSlot.style.width = oldRect.width + "px";
   noSlot.style.height = oldRect.height + "px";
 
-  // Move the button outside its parent container.
   if (!noBtn.classList.contains("escaping")) {
     document.body.appendChild(noBtn);
     noBtn.classList.add("escaping");
@@ -353,7 +334,6 @@ function moveNo(event) {
   );
 
   const yesRect = yesBtn.getBoundingClientRect();
-  const declineRect = declineBtn.getBoundingClientRect();
 
   let best = null;
   let bestScore = -Infinity;
@@ -366,12 +346,7 @@ function moveNo(event) {
     const y = margin +
       Math.random() * (maxY - margin);
 
-    // Never cover YES or the stationary decline option.
     if (overlaps(x, y, width, height, yesRect, 25)) {
-      continue;
-    }
-
-    if (overlaps(x, y, width, height, declineRect, 15)) {
       continue;
     }
 
@@ -395,21 +370,32 @@ function moveNo(event) {
   }
 
   if (!best) {
-    noSlot.appendChild(noBtn);
-    noBtn.classList.remove("escaping");
+    resetNo();
+    attempts = MAX_ESCAPES;
     return;
   }
 
   noBtn.style.left = best.x + "px";
   noBtn.style.top = best.y + "px";
 
-  tease.textContent =
-    messages[attempts % messages.length];
+  tease.textContent = messages[attempts];
 
   attempts++;
 }
 
-// Desktop hover.
+function resetNo() {
+
+  noSlot.appendChild(noBtn);
+  noBtn.classList.remove("escaping");
+
+  noBtn.style.left = "";
+  noBtn.style.top = "";
+
+  noSlot.style.width = "";
+  noSlot.style.height = "";
+}
+
+// Desktop hover
 noBtn.addEventListener("pointerenter", event => {
 
   if (
@@ -421,9 +407,11 @@ noBtn.addEventListener("pointerenter", event => {
 
 });
 
-// Mobile tap.
+// Mobile tap
 noBtn.addEventListener("pointerdown", event => {
 
+  if (attempts >= MAX_ESCAPES) return;
+
   event.preventDefault();
   event.stopPropagation();
 
@@ -431,31 +419,43 @@ noBtn.addEventListener("pointerdown", event => {
 
 });
 
-// Prevent accidental mobile click-through.
+// Mobile click-through protection
 noBtn.addEventListener("touchstart", event => {
 
-  event.preventDefault();
-  event.stopPropagation();
+  if (attempts < MAX_ESCAPES) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
 }, { passive: false });
 
-noBtn.addEventListener("touchend", event => {
-
-  event.preventDefault();
-  event.stopPropagation();
-
-}, { passive: false });
-
+// NO button
 noBtn.addEventListener("click", event => {
 
-  event.preventDefault();
   event.stopPropagation();
 
-  moveNo(event);
+  if (performance.now() - lastEscape < 350) {
+    event.preventDefault();
+    return;
+  }
+
+  if (attempts < MAX_ESCAPES && event.detail !== 0) {
+    event.preventDefault();
+    moveNo(event);
+    return;
+  }
+
+  if (finished) return;
+
+  finished = true;
+
+  question.classList.add("hidden");
+  noBtn.classList.add("hidden");
+  declined.classList.remove("hidden");
 
 });
 
-// YES button.
+// YES button
 yesBtn.addEventListener("click", () => {
 
   if (finished) return;
@@ -472,36 +472,14 @@ yesBtn.addEventListener("click", () => {
 
 });
 
-// Stationary decline option.
-declineBtn.addEventListener("click", () => {
-
-  if (finished) return;
-
-  finished = true;
-
-  question.classList.add("hidden");
-  noBtn.classList.add("hidden");
-  declined.classList.remove("hidden");
-
-});
-
-// Reset button position after resizing or rotating.
+// Reset position when resizing or rotating
 window.addEventListener("resize", () => {
 
-  if (finished) return;
-
-  noSlot.appendChild(noBtn);
-  noBtn.classList.remove("escaping");
-
-  noBtn.style.left = "";
-  noBtn.style.top = "";
-
-  noSlot.style.width = "";
-  noSlot.style.height = "";
+  if (!finished) resetNo();
 
 });
 
-// Confetti explosion.
+// Confetti explosion
 function celebrate() {
 
   const symbols = [
